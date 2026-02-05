@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Campus AI</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/connection-status.css">
+    <link rel="stylesheet" href="css/notifications.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body class="admin-layout">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="admin-dashboard.html" class="navbar-logo">
+                <span>👨‍💼</span>
+                <span>Smart Campus AI - Admin</span>
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="admin-dashboard.html">Dashboard</a></li>
+                <li style="position: relative;">
+                    <div class="notification-bell" id="notificationBell">
+                        <span class="notification-bell-icon">🔔</span>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </div>
+                    <!-- Notification Dropdown -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-dropdown-header">
+                            <div class="notification-dropdown-title">Notifications</div>
+                            <div class="notification-dropdown-actions">
+                                <button class="notification-action-btn"
+                                    onclick="notificationService.markAllAsRead()">Mark all read</button>
+                            </div>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be rendered here -->
+                        </div>
+                        <div class="notification-dropdown-footer">
+                            <a href="notifications.html" class="notification-view-all">View All Notifications</a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="container">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--spacing-md);">
+                <div>
+                    <h1>Admin Dashboard</h1>
+                    <p>Comprehensive analytics and complaint management</p>
+                </div>
+                <div style="display: flex; gap: var(--spacing-md); align-items: center;">
+                    <div id="connectionStatus" class="connection-status disconnected">
+                        <span class="status-dot"></span> Offline
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 3rem;">
+        <!-- Statistics Overview -->
+        <div class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon blue">📊</div>
+                <div class="stat-content">
+                    <h3 id="statTotal">0</h3>
+                    <p>Total Complaints</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">⏳</div>
+                <div class="stat-content">
+                    <h3 id="statSubmitted">0</h3>
+                    <p>Submitted</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon blue">🔄</div>
+                <div class="stat-content">
+                    <h3 id="statProgress">0</h3>
+                    <p>In Progress</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-content">
+                    <h3 id="statResolved">0</h3>
+                    <p>Resolved</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon red">⚡</div>
+                <div class="stat-content">
+                    <h3 id="statUrgent">0</h3>
+                    <p>Urgent Issues</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">⏱️</div>
+                <div class="stat-content">
+                    <h3 id="statAvgTime">0</h3>
+                    <p>Avg Resolution (days)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Category Chart -->
+            <div class="chart-container">
+                <h3>Complaints by Category</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Priority Chart -->
+            <div class="chart-container">
+                <h3>Priority Distribution</h3>
+                <div class="chart-wrapper">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Chart -->
+        <div class="chart-container">
+            <h3>Complaint Trends (Last 7 Days)</h3>
+            <div class="chart-wrapper">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Advanced Analytics Charts -->
+        <div class="charts-grid">
+            <!-- Department Performance Chart -->
+            <div class="chart-container">
+                <h3>Department Performance</h3>
+                <div class="chart-wrapper">
+                    <canvas id="departmentPerformanceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Resolution Time Chart -->
+            <div class="chart-container">
+                <h3>Resolution Time Analysis</h3>
+                <div class="chart-wrapper">
+                    <canvas id="resolutionTimeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trend Comparison Chart -->
+        <div class="chart-container">
+            <h3>Weekly Trend Comparison</h3>
+            <div class="chart-wrapper">
+                <canvas id="trendComparisonChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Top Problem Locations -->
+        <div class="chart-container">
+            <h3>Top Problem Locations</h3>
+            <ul class="location-list" id="locationList">
+                <!-- Locations will be loaded here -->
+            </ul>
+        </div>
+
+        <!-- Complaints Management Table -->
+        <div class="complaints-table">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-lg);">
+                <h3>All Complaints</h3>
+                <div style="display: flex; gap: var(--spacing-md);">
+                    <select class="form-select" id="tableFilterStatus" onchange="loadComplaintsTable()"
+                        style="width: auto;">
+                        <option value="all">All Status</option>
+                        <option value="submitted">Submitted</option>
+                        <option value="progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                    <select class="form-select" id="tableFilterCategory" onchange="loadComplaintsTable()"
+                        style="width: auto;">
+                        <option value="all">All Categories</option>
+                        <option value="electrical">Electrical</option>
+                        <option value="plumbing">Plumbing</option>
+                        <option value="network">Network</option>
+                        <option value="hostel">Hostel</option>
+                        <option value="academic">Academic</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Description</th>
+                        <th>Location</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="complaintsTableBody">
+                    <!-- Complaints will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Resolution Modal -->
+    <div id="resolutionModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center;">
+        <div
+            style="background: var(--white); border-radius: var(--radius-xl); padding: var(--spacing-2xl); max-width: 500px; width: 90%; box-shadow: var(--shadow-2xl); animation: scaleIn 0.3s ease-out;">
+            <h3
+                style="margin-bottom: var(--spacing-lg); background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                ✅ Mark as Resolved</h3>
+
+            <div class="form-group">
+                <label class="form-label">Complaint ID</label>
+                <input type="text" id="modalComplaintId" class="form-input" readonly
+                    style="background: var(--gray-100);">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Resolution Notes (Optional)</label>
+                <textarea id="modalResolutionNote" class="form-textarea"
+                    placeholder="Describe how the issue was resolved..." rows="4"></textarea>
+                <p class="form-helper">Add details about the resolution for future reference</p>
+            </div>
+
+            <div style="display: flex; gap: var(--spacing-md); justify-content: flex-end;">
+                <button class="btn btn-ghost" onclick="closeResolutionModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmResolution()">✓ Mark Resolved</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; overflow-y: auto;">
+        <div
+            style="background: var(--white); border-radius: var(--radius-xl); padding: var(--spacing-2xl); max-width: 600px; width: 90%; box-shadow: var(--shadow-2xl); animation: scaleIn 0.3s ease-out; margin: 2rem auto;">
+            <h3
+                style="margin-bottom: var(--spacing-lg); background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-indigo)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+                📋 Complaint Details</h3>
+
+            <div id="detailsContent"></div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: var(--spacing-xl);">
+                <button class="btn btn-primary" onclick="closeDetailsModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script src="js/complaints.js"></script>
+    <script src="js/email-service.js"></script>
+    <script src="js/advanced-analytics.js"></script>
+    <script src="js/realtime-service.js"></script>
+    <script src="js/notification-service.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.requireAuth('admin')) {
+            // Will redirect if not authenticated
+        }
+
+        function loadDashboard() {
+            const stats = complaintManager.getStatistics();
+            const trends = complaintManager.getTrendData();
+
+            // Update statistics
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statSubmitted').textContent = stats.submitted;
+            document.getElementById('statProgress').textContent = stats.inProgress;
+            document.getElementById('statResolved').textContent = stats.resolved;
+            document.getElementById('statUrgent').textContent = stats.byPriority.urgent;
+            document.getElementById('statAvgTime').textContent = stats.avgResolutionTime;
+
+            // Create charts
+            analytics.createCategoryChart('categoryChart', stats.byCategory);
+            analytics.createPriorityChart('priorityChart', stats.byPriority);
+            analytics.createTrendChart('trendChart', trends);
+
+            // Create advanced analytics charts
+            advancedAnalytics.createDepartmentChart('departmentPerformanceChart');
+            advancedAnalytics.createResolutionTimeChart('resolutionTimeChart');
+            advancedAnalytics.createTrendComparisonChart('trendComparisonChart');
+
+            // Load top locations
+            loadTopLocations(stats.topLocations);
+
+            // Load complaints table
+            loadComplaintsTable();
+        }
+
+        function loadTopLocations(locations) {
+            const container = document.getElementById('locationList');
+
+            if (locations.length === 0) {
+                container.innerHTML = '<li class="location-item"><span>No data available</span></li>';
+                return;
+            }
+
+            container.innerHTML = locations.map(loc => `
+        <li class="location-item">
+          <span class="location-name">📍 ${loc.location}</span>
+          <span class="location-count">${loc.count}</span>
+        </li>
+      `).join('');
+        }
+
+        function loadComplaintsTable() {
+            const statusFilter = document.getElementById('tableFilterStatus').value;
+            const categoryFilter = document.getElementById('tableFilterCategory').value;
+
+            const filters = {
+                status: statusFilter,
+                category: categoryFilter
+            };
+
+            const complaints = complaintManager.filterComplaints(filters);
+            const tbody = document.getElementById('complaintsTableBody');
+
+            if (complaints.length === 0) {
+                tbody.innerHTML = `
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 2rem; color: var(--gray-500);">
+              No complaints found
+            </td>
+          </tr>
+        `;
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(complaint => `
+        <tr>
+          <td><strong>${complaint.id}</strong></td>
+          <td>${complaint.userName}</td>
+          <td style="max-width: 300px;">${truncateText(complaint.description, 80)}</td>
+          <td>${complaint.location}</td>
+          <td>${createBadge(getCategoryDisplay(complaint.category), complaint.category)}</td>
+          <td>${createBadge(capitalize(complaint.priority), complaint.priority)}</td>
+          <td style="font-size: 0.875rem;">${complaint.department}</td>
+          <td>
+            <select 
+              class="status-select ${complaint.status}" 
+              onchange="updateStatus('${complaint.id}', this.value)"
+            >
+              <option value="submitted" ${complaint.status === 'submitted' ? 'selected' : ''}>Submitted</option>
+              <option value="progress" ${complaint.status === 'progress' ? 'selected' : ''}>In Progress</option>
+              <option value="resolved" ${complaint.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+            </select>
+          </td>
+          <td style="white-space: nowrap;">${formatDate(complaint.createdAt)}</td>
+        </tr>
+      `).join('');
+        }
+
+        function updateStatus(complaintId, newStatus) {
+            const success = complaintManager.updateComplaintStatus(complaintId, newStatus);
+
+            if (success) {
+                showToast(`Complaint ${complaintId} status updated to ${getStatusDisplay(newStatus)}`, 'success');
+
+                // Update the select element's class
+                const select = event.target;
+                select.className = `status-select ${newStatus}`;
+
+                // Reload dashboard to update stats and charts
+                loadDashboard();
+            } else {
+                showToast('Failed to update status', 'error');
+            }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+
+</html>

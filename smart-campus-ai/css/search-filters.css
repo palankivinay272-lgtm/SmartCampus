@@ -1,0 +1,125 @@
+/* Enhanced Search & Filter Styles */
+
+.quick-filters {
+    display: flex;
+    gap: var(--spacing-sm);
+    flex-wrap: wrap;
+}
+
+.quick-filter-btn {
+    padding: var(--spacing-sm) var(--spacing-lg);
+    border: 2px solid var(--gray-300);
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+
+.quick-filter-btn:hover {
+    border-color: var(--primary-cyan);
+    background: rgba(6, 182, 212, 0.05);
+    transform: translateY(-2px);
+}
+
+.quick-filter-btn.active {
+    background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-indigo));
+    color: var(--white);
+    border-color: transparent;
+    box-shadow: var(--shadow-lg);
+}
+
+.search-bar-container {
+    position: relative;
+}
+
+.search-box-enhanced {
+    position: relative;
+    width: 100%;
+}
+
+.search-box-enhanced .search-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    z-index: 1;
+}
+
+.search-box-enhanced .form-input {
+    width: 100%;
+    padding-left: 3rem;
+    font-size: 1rem;
+}
+
+/* Saved Presets */
+.preset-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    padding: var(--spacing-xs) var(--spacing-md);
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-full);
+    margin-right: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+    font-size: 0.875rem;
+    transition: all var(--transition-fast);
+}
+
+.preset-chip:hover {
+    background: var(--gray-200);
+    border-color: var(--primary-cyan);
+}
+
+.preset-name {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.preset-delete {
+    background: none;
+    border: none;
+    color: var(--gray-600);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all var(--transition-fast);
+}
+
+.preset-delete:hover {
+    background: var(--danger);
+    color: var(--white);
+}
+
+/* Filter Summary */
+.text-muted {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .quick-filters {
+        justify-content: center;
+    }
+
+    .quick-filter-btn {
+        flex: 1;
+        min-width: 100px;
+        justify-content: center;
+    }
+}

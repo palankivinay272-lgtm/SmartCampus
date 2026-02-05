@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Campus AI</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #06b6d4 0%, #6366f1 50%, #8b5cf6 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            padding: var(--spacing-lg);
+        }
+
+        .login-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            padding: var(--spacing-2xl);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .login-header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--secondary-indigo));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .login-header p {
+            color: var(--gray-600);
+            margin: 0;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-xl);
+            background: var(--gray-100);
+            padding: 0.25rem;
+            border-radius: var(--radius-md);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border: none;
+            background: transparent;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            color: var(--gray-600);
+        }
+
+        .tab-btn.active {
+            background: var(--white);
+            color: var(--primary-cyan);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .role-option {
+            flex: 1;
+            padding: var(--spacing-md);
+            border: 2px solid var(--gray-200);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .role-option:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .role-option.selected {
+            border-color: var(--primary-cyan);
+            background: rgba(6, 182, 212, 0.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .role-option input[type="radio"] {
+            display: none;
+        }
+
+        .role-option .role-icon {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .role-option .role-name {
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .demo-credentials {
+            background: var(--gray-50);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-md);
+            margin-top: var(--spacing-lg);
+            font-size: 0.875rem;
+        }
+
+        .demo-credentials h4 {
+            font-size: 0.875rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--gray-700);
+        }
+
+        .demo-credentials p {
+            margin: 0.25rem 0;
+            color: var(--gray-600);
+            font-family: monospace;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: var(--spacing-lg);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🎓 Smart Campus AI</h1>
+                <p>Access your account</p>
+            </div>
+
+            <!-- Tab Buttons -->
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <div id="loginForm" class="form-section active">
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="loginEmail" required
+                            placeholder="student@campus.edu">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="loginPassword" required
+                            placeholder="Enter your password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                </form>
+
+                <!-- Demo Credentials -->
+                <div class="demo-credentials">
+                    <h4>📝 Demo Credentials:</h4>
+                    <p><strong>Student:</strong> student@campus.edu / student123</p>
+                    <p><strong>Admin:</strong> admin@campus.edu / admin123</p>
+                </div>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" class="form-section">
+                <form onsubmit="handleSignup(event)">
+                    <div class="form-group">
+                        <label class="form-label">Select Role</label>
+                        <div class="role-selector">
+                            <label class="role-option selected">
+                                <input type="radio" name="role" value="student" checked>
+                                <div class="role-icon">👨‍🎓</div>
+                                <div class="role-name">Student</div>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="admin">
+                                <div class="role-icon">👨‍💼</div>
+                                <div class="role-name">Admin</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" class="form-input" id="signupName" required placeholder="John Doe">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="signupEmail" required placeholder="john@campus.edu">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="signupPassword" required
+                            placeholder="Create a password">
+                    </div>
+
+                    <div class="form-group" id="studentFields">
+                        <label class="form-label">Roll Number</label>
+                        <input type="text" class="form-input" id="signupRollNo" placeholder="CS21B001">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-input" id="signupDepartment" required
+                            placeholder="Computer Science">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+                </form>
+            </div>
+
+            <div class="back-link">
+                <a href="index.html">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Tab switching
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabBtns = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                signupForm.classList.remove('active');
+                tabBtns[0].classList.add('active');
+                tabBtns[1].classList.remove('active');
+            } else {
+                signupForm.classList.add('active');
+                loginForm.classList.remove('active');
+                tabBtns[1].classList.add('active');
+                tabBtns[0].classList.remove('active');
+            }
+        }
+
+        // Role selector
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function () {
+                document.querySelectorAll('.role-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input[type="radio"]').checked = true;
+
+                // Show/hide student fields
+                const role = this.querySelector('input[type="radio"]').value;
+                const studentFields = document.getElementById('studentFields');
+                if (role === 'student') {
+                    studentFields.style.display = 'block';
+                    document.getElementById('signupRollNo').required = true;
+                } else {
+                    studentFields.style.display = 'none';
+                    document.getElementById('signupRollNo').required = false;
+                }
+            });
+        });
+
+        // Handle login
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            const result = auth.login(email, password);
+
+            if (result.success) {
+                showToast('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    if (result.user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'student-dashboard.html';
+                    }
+                }, 1000);
+            } else {
+                showToast(result.message, 'error');
+            }
+        }
+
+        // Handle signup
+        function handleSignup(event) {
+            event.preventDefault();
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const department = document.getElementById('signupDepartment').value;
+
+            const userData = {
+                name,
+                email,
+                password,
+                role,
+                department
+            };
+
+            if (role === 'student') {
+                userData.rollNo = document.getElementById('signupRollNo').value;
+            }
+
+            const result = auth.signup(userData);
+
+            if (result.success) {
+                showToast('Account created successfully! Redirecting...', 'success');
+                setTimeout(() => {
+                    if (result.user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'student-dashboard.html';
+                    }
+                }, 1000);
+            } else {
+                showToast(result.message, 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

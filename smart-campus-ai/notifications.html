@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Smart Campus AI</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/student.css">
+    <link rel="stylesheet" href="css/notifications.css">
+</head>
+
+<body class="dashboard-layout">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="student-dashboard.html" class="navbar-logo">
+                <span>🎓</span>
+                <span>Smart Campus AI</span>
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="student-dashboard.html">Dashboard</a></li>
+                <li><a href="submit-complaint.html">Submit Complaint</a></li>
+                <li><a href="track-complaints.html">Track Complaints</a></li>
+                <li><a href="notifications.html" class="active">Notifications</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 3rem 0;">
+        <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-2xl); flex-wrap: wrap; gap: var(--spacing-md);">
+            <h1 style="margin: 0;">Notifications</h1>
+            <div style="display: flex; gap: var(--spacing-md);">
+                <button class="btn btn-outline" onclick="filterNotifications('unread')">
+                    Unread Only
+                </button>
+                <button class="btn btn-outline" onclick="filterNotifications('all')">
+                    All
+                </button>
+                <button class="btn btn-outline" onclick="notificationService.markAllAsRead()">
+                    Mark All Read
+                </button>
+                <button class="btn btn-outline" onclick="notificationService.clearAll()">
+                    Clear All
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Stats -->
+        <div class="stats-grid" style="margin-bottom: var(--spacing-2xl);">
+            <div class="stat-card">
+                <div class="stat-value" id="totalNotifications">0</div>
+                <div class="stat-label">Total Notifications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="unreadNotifications">0</div>
+                <div class="stat-label">Unread</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="todayNotifications">0</div>
+                <div class="stat-label">Today</div>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div id="notificationsContainer">
+            <!-- Notifications will be rendered here -->
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/notification-service.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.requireAuth('student')) {
+            // Will redirect if not authenticated
+        }
+
+        let currentFilter = 'all';
+
+        function loadNotifications() {
+            updateStats();
+            renderNotifications();
+        }
+
+        function updateStats() {
+            const all = notificationService.getAll();
+            const unread = notificationService.getUnread();
+            const today = all.filter(n => {
+                const notifDate = new Date(n.createdAt);
+                const todayDate = new Date();
+                return notifDate.toDateString() === todayDate.toDateString();
+            });
+
+            document.getElementById('totalNotifications').textContent = all.length;
+            document.getElementById('unreadNotifications').textContent = unread.length;
+            document.getElementById('todayNotifications').textContent = today.length;
+        }
+
+        function filterNotifications(filter) {
+            currentFilter = filter;
+            renderNotifications();
+
+            // Update button states
+            document.querySelectorAll('.btn-outline').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationsContainer');
+            let notifications = notificationService.getAll();
+
+            if (currentFilter === 'unread') {
+                notifications = notificationService.getUnread();
+            }
+
+            if (notifications.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔔</div>
+                        <p>${currentFilter === 'unread' ? 'No unread notifications' : 'No notifications yet'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = notifications.map(notification => `
+                <div class="notification-item ${notification.read ? 'read' : 'unread'}" 
+                     onclick="handleNotificationClick('${notification.id}')"
+                     style="margin-bottom: var(--spacing-md); border-radius: var(--radius-lg); border: 1px solid var(--gray-200);">
+                    <div class="notification-icon ${notification.type}">
+                        ${getNotificationIcon(notification.type)}
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-time">${getTimeAgo(notification.createdAt)}</div>
+                    </div>
+                    <div style="display: flex; gap: var(--spacing-sm); align-items: center;">
+                        ${!notification.read ? `
+                            <button class="btn btn-sm btn-outline" onclick="event.stopPropagation(); markAsRead('${notification.id}')" style="font-size: 0.75rem;">
+                                Mark Read
+                            </button>
+                        ` : ''}
+                        <button class="notification-delete" onclick="event.stopPropagation(); deleteNotification('${notification.id}')" title="Delete">
+                            ×
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleNotificationClick(notificationId) {
+            notificationService.markAsRead(notificationId);
+            const notification = notificationService.notifications.find(n => n.id === notificationId);
+
+            if (notification && notification.data.complaintId) {
+                window.location.href = `track-complaints.html?id=${notification.data.complaintId}`;
+            } else {
+                renderNotifications();
+                updateStats();
+            }
+        }
+
+        function markAsRead(notificationId) {
+            notificationService.markAsRead(notificationId);
+            renderNotifications();
+            updateStats();
+        }
+
+        function deleteNotification(notificationId) {
+            notificationService.delete(notificationId);
+            renderNotifications();
+            updateStats();
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                info: 'ℹ️',
+                success: '✅',
+                warning: '⚠️',
+                error: '❌'
+            };
+            return icons[type] || icons.info;
+        }
+
+        function getTimeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+            if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
+
+            return date.toLocaleDateString();
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadNotifications);
+    </script>
+</body>
+
+</html>

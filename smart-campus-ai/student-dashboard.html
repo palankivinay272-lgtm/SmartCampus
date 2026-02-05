@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Smart Campus AI</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/student.css">
+    <link rel="stylesheet" href="css/notifications.css">
+</head>
+
+<body class="dashboard-layout">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="student-dashboard.html" class="navbar-logo">
+                <span>🎓</span>
+                <span>Smart Campus AI</span>
+            </a>
+            <ul class="navbar-menu">
+                <li><a href="student-dashboard.html">Dashboard</a></li>
+                <li><a href="submit-complaint.html">Submit Complaint</a></li>
+                <li><a href="track-complaints.html">Track Complaints</a></li>
+                <li style="position: relative;">
+                    <div class="notification-bell" id="notificationBell">
+                        <span class="notification-bell-icon">🔔</span>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </div>
+                    <!-- Notification Dropdown -->
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-dropdown-header">
+                            <div class="notification-dropdown-title">Notifications</div>
+                            <div class="notification-dropdown-actions">
+                                <button class="notification-action-btn"
+                                    onclick="notificationService.markAllAsRead()">Mark all read</button>
+                            </div>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be rendered here -->
+                        </div>
+                        <div class="notification-dropdown-footer">
+                            <a href="notifications.html" class="notification-view-all">View All Notifications</a>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="welcome-section">
+                <div class="welcome-text">
+                    <h1>Welcome back, <span id="studentName"></span>! 👋</h1>
+                    <p id="studentInfo"></p>
+                </div>
+                <a href="submit-complaint.html" class="btn btn-primary">+ Submit New Complaint</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="padding-bottom: 3rem;">
+        <!-- Quick Stats -->
+        <div class="quick-stats">
+            <div class="stat-card">
+                <div class="stat-icon blue">📝</div>
+                <div class="stat-content">
+                    <h3 id="totalComplaints">0</h3>
+                    <p>Total Complaints</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">⏳</div>
+                <div class="stat-content">
+                    <h3 id="pendingComplaints">0</h3>
+                    <p>Pending</p>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-content">
+                    <h3 id="resolvedComplaints">0</h3>
+                    <p>Resolved</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Complaints -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Recent Complaints</h2>
+                <p class="card-subtitle">Your latest submissions</p>
+            </div>
+            <div class="card-body">
+                <div id="recentComplaints" class="complaint-list">
+                    <!-- Complaints will be loaded here -->
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="track-complaints.html" class="btn btn-outline">View All Complaints →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/ai-engine.js"></script>
+    <script src="js/complaints.js"></script>
+    <script src="js/notification-service.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.requireAuth('student')) {
+            // Will redirect if not authenticated
+        }
+
+        // Load dashboard data
+        function loadDashboard() {
+            const user = auth.getCurrentUser();
+
+            // Update welcome section
+            document.getElementById('studentName').textContent = user.name;
+            document.getElementById('studentInfo').textContent = `${user.rollNo} • ${user.department}`;
+
+            // Get user's complaints
+            const userComplaints = complaintManager.getComplaintsByUser(user.id);
+
+            // Update stats
+            const total = userComplaints.length;
+            const pending = userComplaints.filter(c => c.status !== 'resolved').length;
+            const resolved = userComplaints.filter(c => c.status === 'resolved').length;
+
+            document.getElementById('totalComplaints').textContent = total;
+            document.getElementById('pendingComplaints').textContent = pending;
+            document.getElementById('resolvedComplaints').textContent = resolved;
+
+            // Display recent complaints (last 3)
+            const recent = userComplaints.slice(0, 3);
+            displayComplaints(recent);
+        }
+
+        function displayComplaints(complaints) {
+            const container = document.getElementById('recentComplaints');
+
+            if (complaints.length === 0) {
+                container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p>No complaints yet. Submit your first complaint to get started!</p>
+            <a href="submit-complaint.html" class="btn btn-primary mt-md">Submit Complaint</a>
+          </div>
+        `;
+                return;
+            }
+
+            container.innerHTML = complaints.map(complaint => `
+        <div class="complaint-card ${complaint.priority}">
+          <div class="complaint-header">
+            <div class="complaint-id">${complaint.id}</div>
+            <div class="complaint-badges">
+              ${createBadge(getCategoryDisplay(complaint.category), complaint.category)}
+              ${createBadge(capitalize(complaint.priority), complaint.priority)}
+              ${createBadge(getStatusDisplay(complaint.status), complaint.status)}
+            </div>
+          </div>
+          <div class="complaint-description">
+            ${truncateText(complaint.description, 150)}
+          </div>
+          <div class="complaint-meta">
+            <div class="complaint-location">
+              <span>📍</span>
+              <span>${complaint.location}</span>
+            </div>
+            <div>
+              <span>🏢 ${complaint.department}</span>
+            </div>
+            <div>
+              <span>${formatDate(complaint.createdAt)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+
+</html>

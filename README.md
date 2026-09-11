@@ -45,25 +45,40 @@ SmartCampus/
     ├── css/                     # Application stylesheets
     ├── js/                      # Frontend JavaScript modules & WebSocket logic
     └── server/                  # Node.js / Express backend server & MongoDB models
-🚀 Quick Start & Setup
-1. Prerequisites
-Node.js (v14+)
-MongoDB (Local or MongoDB Atlas) or Firebase account
+```
 
-2. Frontend Setup
+---
+
+## 🚀 Quick Start & Setup
+
+### 1. Prerequisites
+- Node.js (v14+)
+- MongoDB (Local or MongoDB Atlas) or Firebase account
+
+### 2. Frontend Setup
+```bash
 cd smart-campus-ai
 npx -y serve . -p 3000
-Open http://localhost:3000 in your web browser.
+```
+Open `http://localhost:3000` in your web browser.
 
-3. Backend Setup
+### 3. Backend Setup
+```bash
 cd smart-campus-ai/server
 npm install
 cp .env.example .env   # Configure MONGODB_URI and JWT_SECRET
 npm run dev
+```
 
-🤝 Contributing
-Contributions and feature requests are welcome! Check out the issues page.
+---
 
-👤 Authors & Maintainers
-GitHub: @palankivinay272-lgtm
-GitHub: @Teja-vardhan67
+## 🤝 Contributing
+
+Contributions and feature requests are welcome! Check out the [issues page](https://github.com/palankivinay272-lgtm/SmartCampus/issues).
+
+---
+
+## 👤 Authors & Maintainers
+
+- GitHub: [@palankivinay272-lgtm](https://github.com/palankivinay272-lgtm)
+- GitHub: [@Teja-vardhan67](https://github.com/Teja-vardhan67)
